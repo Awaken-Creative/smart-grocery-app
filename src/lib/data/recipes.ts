@@ -22,7 +22,7 @@ export interface FullRecipe {
   myRating: number | null;
 }
 
-export async function loadRecipe(id: string): Promise<FullRecipe | null> {
+export async function loadRecipe(id: string, userId: string): Promise<FullRecipe | null> {
   const sb = supabase();
   const { data: recipe, error } = await sb.from("recipes").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
@@ -31,7 +31,7 @@ export async function loadRecipe(id: string): Promise<FullRecipe | null> {
     sb.from("recipe_ingredients").select("*").eq("recipe_id", id).order("position"),
     sb.from("recipe_instructions").select("body").eq("recipe_id", id).order("position"),
     sb.from("recipe_favorites").select("recipe_id").eq("recipe_id", id).maybeSingle(),
-    sb.from("recipe_ratings").select("rating").eq("recipe_id", id).maybeSingle(),
+    sb.from("recipe_ratings").select("rating").eq("recipe_id", id).eq("user_id", userId).maybeSingle(),
   ]);
   const num = (v: unknown) => (v == null ? null : Number(v));
   return {
