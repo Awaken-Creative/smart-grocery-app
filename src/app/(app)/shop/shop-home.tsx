@@ -41,7 +41,7 @@ export function ShopHome() {
       <Link href="/shop/stores">
         <Card className="mb-4 flex items-center gap-3 py-3.5">
           <span className="rounded-2xl bg-brand-soft p-2.5 text-brand"><Store className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block font-semibold">Stores</span><span className="block text-sm text-muted">Favorites, directions and nearby search</span></span>
+          <span className="flex-1"><span className="block font-semibold">Stores</span><span className="block text-sm text-muted">Your stores, favorites and directions</span></span>
           <ChevronRight className="h-5 w-5 text-muted" />
         </Card>
       </Link>
