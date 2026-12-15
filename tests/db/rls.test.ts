@@ -221,3 +221,19 @@ describe("recipes", () => {
     expect(await asUser(db, bob.id, () => q("select * from recipe_ingredients where recipe_id = $1", [rid]))).toEqual([]);
   });
 });
+
+describe("meal plan", () => {
+  it("shares the plan with members only and blocks other households' private recipes", async () => {
+    await asUser(db, alice.id, () =>
+      q("insert into meal_plan_entries (household_id, plan_date, slot, title, assigned_to) values ($1, '2026-12-16', 'breakfast', 'Rice cakes', array[$2::uuid])", [hid, alice.id]),
+    );
+    expect((await asUser(db, bob.id, () => q("select title, created_by from meal_plan_entries where household_id = $1", [hid])))).toEqual([
+      { title: "Rice cakes", created_by: alice.id },
+    ]);
+    expect(await asUser(db, eve.id, () => q("select * from meal_plan_entries where household_id = $1", [hid]))).toEqual([]);
+    const privateRecipe = (await asUser(db, alice.id, () => q<{ id: string }>("select id from recipes where visibility = 'private' limit 1")))[0].id;
+    await expect(
+      asUser(db, bob.id, () => q("insert into meal_plan_entries (household_id, plan_date, slot, title, recipe_id) values ($1, '2026-12-17', 'dinner', 'Sneaky', $2)", [hid, privateRecipe])),
+    ).rejects.toThrow();
+  });
+});
