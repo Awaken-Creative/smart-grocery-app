@@ -13,7 +13,7 @@ export interface AIProvider {
 
 export type { BetaContentBlock, BetaContentBlockParam, BetaMessageParam };
 
-export const ASSISTANT_MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
+export const ASSISTANT_MODEL = process.env.AI_MODEL || "claude-opus-5-5";
 
 export function isAssistantConfigured(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);
