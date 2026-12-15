@@ -29,7 +29,7 @@ function walk(dir) {
     else if (/\.(ts|tsx|js|mjs)$/.test(entry)) {
       const src = readFileSync(p, "utf8");
       for (const m of src.matchAll(/NEXT_PUBLIC_[A-Z0-9_]+/g)) checkName(m[0], p);
-      if (/^\s*["']use client["']/.test(src) && /process\.env\.(?!NEXT_PUBLIC_)[A-Z]/.test(src)) {
+      if (/^\s*["']use client["']/.test(src) && /process\.env\.(?!NEXT_PUBLIC_|NODE_ENV\b)[A-Z]/.test(src)) {
         problems.push(`${p}: client component reads a server-only environment variable`);
       }
     }

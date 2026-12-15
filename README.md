@@ -1,4 +1,6 @@
-# Smart Grocery
+# Cartwise
+
+*Intelligent grocery shopping.*
 
 A mobile-first grocery, meal planning and nutrition app for households: shared
 lists that sync in real time, a fast in-store shopping mode with budget and tax
@@ -18,10 +20,12 @@ Phase 1 (MVP) is being built in stages. See the pull requests for progress.
 | --- | --- |
 | Calculations (cart totals, tax, discounts, budgets, unit price, recipe scaling) | Done, unit tested |
 | Database schema, RLS policies, sample data | Done, tested against Postgres |
-| Auth, households, invitations | In progress |
-| Lists, real-time sync, shopping mode | In progress |
-| Recipes and AI assistant | In progress |
-| Meal planning, pantry, nutrition APIs, barcode scanning | Phase 2 |
+| Auth, onboarding, households, roles, invite links | Done |
+| Lists, real-time sync, shopping mode, trip checkout, budgets | Done |
+| Recipes (scaling, estimated cost and nutrition), weekly meal planner | Done |
+| AI assistant (plans meals, drafts recipes and lists; you approve each change) | Done, needs `ANTHROPIC_API_KEY` |
+| Stores (added by hand, favorites, directions) | Done; nearby search needs `GOOGLE_PLACES_API_KEY` (not built yet) |
+| Pantry, nutrition APIs, barcode scanning, meal prep | Phase 2 |
 | Retailer prices, receipts, analytics | Phase 3 |
 
 ## Honest data rules
@@ -52,6 +56,17 @@ supabase/seed.sql   local sample data (clearly marked)
 tests/unit          calculation tests
 tests/db            RLS and permission tests against real Postgres (PGlite)
 ```
+
+## AI assistant
+
+`/api/assistant` runs a tool loop with Claude (`claude-opus-5-5` by default,
+override with `AI_MODEL`). Read tools (lists, recipes, meal plan) run right
+away; arithmetic runs in `src/lib/calc` through the `scale_recipe` and
+`calculate_totals` tools. Every change is stored in `ai_pending_actions` and is
+applied only when the user taps **Apply**, using the user's own Supabase session
+so row-level security applies. There is no delete tool. Requests opt into the
+API's server-side refusal fallback (`server-side-fallback-2026-07-01`,
+`fallbacks: "default"`), so a declined request is retried on a suitable model.
 
 ## Local development
 
